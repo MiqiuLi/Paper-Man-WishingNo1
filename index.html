@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>如愿以偿 - 民俗祭坛</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Long+Cang&family=Ma+Shan+Zheng&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #100000 0%, #030000 100%);
+            color: #8b1a1a;
+            font-family: "Ma Shan Zheng", "Long Cang", "SimSun", "Georgia", serif;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .app-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            background-color: #050000;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.9);
+            overflow: hidden;
+        }
+
+        /* 顶部血水下滴背景 */
+        .blood-curtain {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .blood-stream {
+            position: absolute;
+            top: 0;
+            background: linear-gradient(to bottom, #660000 0%, #220000 80%, rgba(34,0,0,0) 100%);
+            border-bottom-left-radius: 4px;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 2px 10px #ff000033;
+            animation: flowDown 12s infinite linear;
+        }
+        .blood-stream:nth-child(1) { left: 15%; width: 6px; height: 180px; animation-duration: 14s; }
+        .blood-stream:nth-child(2) { left: 45%; width: 12px; height: 260px; animation-duration: 9s; animation-delay: -3s;}
+        .blood-stream:nth-child(3) { left: 75%; width: 8px; height: 120px; animation-duration: 16s; animation-delay: -7s;}
+
+        @keyframes flowDown { 0% { transform: translateY(-100%); } 100% { transform: translateY(100vh); } }
+
+        /* 界面层级控制 */
+        .screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 40px 20px;
+            z-index: 2;
+        }
+        .screen.active { display: flex; }
+
+        /* 第一层：供奉祭坛 */
+        .altar-table {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 20px;
+        }
+        .shrine-idol-wrap {
+            position: relative;
+            width: 160px;
+            height: 200px;
+            margin-bottom: 20px;
+        }
+        .red-cloth-idol {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at top, #990000 20%, #440000 80%);
+            border-radius: 50% 50% 20% 20% / 70% 70% 30% 30%;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.8), inset 0 -20px 30px rgba(0,0,0,0.6);
+            border: 1px solid #550000;
+            position: relative;
+        }
+        .red-cloth-idol::after {
+            content: ''; position: absolute; top: 0; left: 25%; width: 50%; height: 100%;
+            border-left: 2px solid rgba(0,0,0,0.3); border-right: 2px solid rgba(0,0,0,0.3);
+        }
+
+        .burner-container {
+            position: relative;
+            width: 100px;
+            height: 40px;
+            background: linear-gradient(to bottom, #333, #111);
+            border: 2px solid #555;
+            border-bottom: 5px solid #222;
+            border-radius: 4px;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.7);
+        }
+        .incense-sticks {
+            position: absolute;
+            top: -50px; left: 0; width: 100%;
+            display: flex; justify-content: center; gap: 12px;
+        }
+        .incense { width: 3px; height: 50px; background: #4a3b32; position: relative; }
+        .incense::before {
+            content: ''; position: absolute; top: -4px; left: -1.5px; width: 6px; height: 6px;
+            background: #ff4500; border-radius: 50%; box-shadow: 0 0 8px #ff0000, 0 0 15px #ff4500;
+            animation: burnGlow 2s infinite alternate;
+        }
+        @keyframes burnGlow { 0% { opacity: 0.6; } 100% { opacity: 1; transform: scale(1.1); } }
+
+        /* 磨砂玻璃许愿框 */
+        .wish-panel {
+            width: 90%;
+            background: rgba(15, 5, 5, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(139, 0, 0, 0.25);
+            border-radius: 12px;
+            padding: 25px 20px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            margin-bottom: 30px;
+        }
+        .wish-title { font-size: 26px; color: #cc2222; margin-bottom: 15px; letter-spacing: 4px; text-shadow: 0 0 5px #000; }
+        .wish-input {
+            width: 100%; background: rgba(0, 0, 0, 0.6); border: 1px solid #441111; border-radius: 6px;
+            padding: 12px; color: #d63031; font-family: "SimSun", serif; font-size: 16px; text-align: center; outline: none;
+        }
+
+        .action-btn {
+            width: 80%; max-width: 260px; padding: 14px; background: #0d0d0d; border: 1px solid #262626; border-radius: 30px;
+            color: #555; font-family: "Ma Shan Zheng", serif; font-size: 22px; letter-spacing: 6px; cursor: pointer; transition: all 0.4s ease;
+        }
+        .action-btn.active-red { background: #8b0000; border-color: #ff3333; color: #110000; font-weight: bold; box-shadow: 0 0 25px #ff0000; }
+
+        /* 第二层弹窗 */
+        .modal-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 100; display: none; align-items: center; justify-content: center;
+        }
+        .horror-dialog { width: 85%; background: #120202; border: 2px solid #660000; border-radius: 8px; padding: 25px; text-align: center; position: relative; }
+        .dialog-title { font-size: 24px; color: #990000; margin-bottom: 15px; }
+        .dialog-content { color: #887777; font-size: 15px; margin-bottom: 25px; font-family: "SimSun", serif; line-height: 1.6; }
+        .dialog-btns { display: flex; justify-content: space-around; gap: 15px; }
+        .dialog-btn { flex: 1; padding: 10px; border-radius: 4px; cursor: pointer; font-family: "Ma Shan Zheng", serif; font-size: 16px; }
+        .btn-confirm { background: #5a0000; border: 1px solid #990000; color: #fff; }
+        .btn-cancel { background: #1a1a1a; border: 1px solid #333; color: #666; }
+
+        .crazy-shake { animation: shakeActive 0.1s infinite; border-color: #ff0000 !important; box-shadow: 0 0 40px #ff0000 !important; }
+        @keyframes shakeActive {
+            0% { transform: translate(2px, 1px) rotate(0deg); }
+            20% { transform: translate(-1px, -2px) rotate(-1deg); }
+            40% { transform: translate(-3px, 0px) rotate(1deg); }
+            60% { transform: translate(0px, 2px) rotate(0deg); }
+            80% { transform: translate(1px, -1px) rotate(1deg); }
+            100% { transform: translate(-1px, 2px) rotate(-1deg); }
+        }
+
+        /* 投铜钱特效区域 */
+        .coin-animation-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 150; pointer-events: none; display: none; }
+        .horror-coin {
+            position: absolute; width: 50px; height: 50px; background: #a57c1b; border: 3px double #5c4308; border-radius: 50%; left: 45%; top: 30%;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.6), inset 2px 2px 5px rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center;
+        }
+        .horror-coin::before { content: ''; width: 14px; height: 14px; background: #050000; border: 1px solid #5c4308; }
+        .horror-coin::after { content: ''; position: absolute; width: 100%; height: 100%; background: radial-gradient(circle at 30% 30%, rgba(139,0,0,0.85) 0%, rgba(139,0,0,0) 60%); border-radius: 50%; }
+        .wish-bucket { position: absolute; bottom: 25%; left: 35%; width: 30%; height: 70px; background: linear-gradient(135deg, #2b1d0c, #140d05); border: 2px solid #000; border-radius: 0 0 20px 20px; }
+        .coin-fall-anim { animation: coinDrop 1.2s forwards cubic-bezier(0.55, 0.055, 0.675, 0.19); }
+        @keyframes coinDrop {
+            0% { transform: translateY(0) scale(1.5) rotate(0deg); opacity: 1; }
+            50% { transform: translateY(20vh) scale(1.1) rotate(180deg); }
+            100% { transform: translateY(45vh) scale(0.6) rotate(360deg); opacity: 0; }
+        }
+
+        /* 第三层界面与抽签 */
+        .app-header { width: 100%; text-align: center; border-bottom: 1px solid #331111; padding-bottom: 10px; }
+        .fortune-zone { width: 100%; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
+        .divine-container { position: relative; width: 120px; height: 180px; cursor: pointer; }
+        .fortune-cup { width: 100%; height: 100%; background: linear-gradient(to right, #3a0000, #150000, #3a0000); border: 2px solid #5a0000; border-radius: 5px 5px 20px 20px; position: relative; }
+        .fortune-cup::before { content: '求签'; position: absolute; width: 100%; text-align: center; top: 40%; font-size: 24px; color: #7a0000; }
+        .stick-top { position: absolute; top: -20px; left: 30%; width: 8px; height: 30px; background: #8b7355; transform: rotate(-10deg); transition: all 0.2s; }
+        .stick-top:nth-child(2) { left: 50%; transform: rotate(5deg); top: -25px;}
+        .stick-top:nth-child(3) { left: 65%; transform: rotate(15deg); }
+        .shake-cup-anim { animation: shakeActive 0.15s infinite; }
+
+        .result-card { width: 70%; background: #1a0202; border: 1px dashed #990000; padding: 15px; text-align: center; display: none; border-radius: 4px; }
+        .result-text { font-size: 32px; color: #ff2222; text-shadow: 0 0 10px rgba(255,0,0,0.5); }
+
+        /* 纸人客服系统 */
+        .paper-ghost-avatar { position: absolute; bottom: 20px; right: 20px; width: 65px; height: 75px; cursor: pointer; z-index: 200; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.5)); }
+        .paper-head { width: 30px; height: 30px; background: #e0dbcd; border-radius: 50%; margin: 0 auto; position: relative; border: 1px solid #999; }
+        .paper-head::before, .paper-head::after { content: ''; position: absolute; top: 15px; width: 6px; height: 6px; background: #cc0000; border-radius: 50%; filter: blur(1px); }
+        .paper-head::before { left: 3px; } .paper-head::after { right: 3px; }
+        .paper-eyes { position: absolute; top: 8px; width: 100%; display: flex; justify-content: space-around; padding: 0 5px; }
+        .paper-eyes::before, .paper-eyes::after { content: ''; width: 4px; height: 4px; background: #000; border-radius: 50%; }
+        .paper-body { width: 50px; height: 45px; background: #e0dbcd; clip-path: polygon(30% 0%, 70% 0%, 100% 100%, 0% 100%); margin: -2px auto 0; border: 1px solid #999; }
+
+        .chat-window { position: absolute; bottom: 105px; right: 20px; width: 260px; height: 320px; background: rgba(10, 2, 2, 0.95); border: 1px solid #5a0000; border-radius: 8px; z-index: 210; display: none; flex-direction: column; overflow: hidden; }
+        .chat-header { background: #3a0000; color: #ccc; padding: 8px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+        .chat-body { flex: 1; padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-family: "SimSun", serif; font-size: 13px; }
+        .msg { max-width: 85%; padding: 8px; border-radius: 4px; line-height: 1.4; }
+        .msg.bot { background: #221111; color: #b33939; align-self: flex-start; border-left: 2px solid #990000; }
+        .msg.user { background: #441111; color: #ff7675; align-self: flex-end; }
+        .chat-footer { display: flex; border-top: 1px solid #220000; }
+        .chat-input { flex: 1; background: #000; border: none; padding: 10px; color: #c0392b; outline: none; }
+        .chat-send { background: #4a0000; color: #aaa; border: none; padding: 0 15px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container" id="appBoundary">
+        <div class="blood-curtain">
+            <div class="blood-stream"></div>
+            <div class="blood-stream"></div>
+            <div class="blood-stream"></div>
+        </div>
+
+        <div class="screen active" id="screen1">
+            <div class="altar-table">
+                <div class="shrine-idol-wrap"><div class="red-cloth-idol"></div></div>
+                <div class="burner-container">
+                    <div class="incense-sticks">
+                        <div class="incense"></div><div class="incense"></div><div class="incense"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="wish-panel">
+                <div class="wish-title">心 存 执 念</div>
+                <input type="text" class="wish-input" id="wishInput" placeholder="在此写下贪求之事..." maxlength="15" autocomplete="off">
+            </div>
+            <button class="action-btn" id="wishSubmitBtn">许愿</button>
+        </div>
+
+        <div class="screen" id="screen3">
+            <div class="app-header">
+                <h2 style="letter-spacing: 4px; color: #aa0000;">因果已落</h2>
+                <p style="font-family: 'SimSun'; font-size: 12px; color: #554444;">所求之愿，冥冥中自有定数</p>
+            </div>
+            <div class="fortune-zone">
+                <p style="font-size: 16px; color: #887777;">摇晃签筒，窥测今日命数：</p>
+                <div class="divine-container" id="fortuneContainer" onclick="drawFortune()">
+                    <div class="stick-top"></div><div class="stick-top"></div><div class="stick-top"></div>
+                    <div class="fortune-cup" id="fortuneCup"></div>
+                </div>
+                <div class="result-card" id="resultCard">
+                    <div class="result-text" id="resultText">大吉</div>
+                    <p id="resultDesc" style="font-family:'SimSun'; font-size:12px; color:#665555; margin-top:5px;"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="confirmModal">
+            <div class="horror-dialog" id="dialogBox">
+                <div class="dialog-title">因果契约</div>
+                <div class="dialog-content">一旦在此写下执念，便不可反悔。<br>你确定要递交这份愿望吗？</div>
+                <div class="dialog-btns">
+                    <button class="dialog-btn btn-cancel" id="cancelBtn">反悔</button>
+                    <button class="dialog-btn btn-confirm" id="confirmBtn">确立</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="coin-animation-layer" id="coinLayer">
+            <div class="horror-coin" id="animCoin"></div>
+            <div class="wish-bucket"></div>
+        </div>
+
+        <div id="paperGhost" class="paper-ghost-avatar" style="display:none;" onclick="toggleChat()">
+            <div class="paper-head"><div class="paper-eyes"></div></div>
+            <div class="paper-body"></div>
+        </div>
+
+        <div class="chat-window" id="chatWindow">
+            <div class="chat-header"><span>纸人掌柜</span><span style="cursor:pointer;" onclick="toggleChat()">✕</span></div>
+            <div class="chat-body" id="chatBody">
+                <div class="msg bot">客官，你来了……愿望写下了，可就由不得你了嘻嘻。</div>
+            </div>
+            <div class="chat-footer">
+                <input type="text" class="chat-input" id="chatInput" placeholder="同它说点什么..." autocomplete="off">
+                <button class="chat-send" onclick="sendChatMessage()">诉说</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== WEB AUDIO 音效合成器 ====================
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // 1. 低沉沉闷的按钮点击/木鱼声
+        function playThudSound() {
+            initAudio();
+            let osc = audioCtx.createOscillator();
+            let gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(120, audioCtx.currentTime); 
+            osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.3); // 频率迅速下滑
+
+            gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.3);
+        }
+
+        // 2. 取消反悔时的“诡异警报/频率撕裂音”
+        function playGlitchSound() {
+            initAudio();
+            let osc = audioCtx.createOscillator();
+            let gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.type = 'sawtooth'; // 锯齿波，刺耳
+            osc.frequency.setValueAtTime(80, audioCtx.currentTime);
+            osc.frequency.linearRampToValueAtTime(300, audioCtx.currentTime + 0.2);
+            osc.frequency.linearRampToValueAtTime(50, audioCtx.currentTime + 0.5);
+
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.3, audioCtx.currentTime + 0.3);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.5);
+        }
+
+        // 3. 铜钱丢进井/木桶中的清脆金属撞击声
+        function playCoinSound() {
+            initAudio();
+            // 用两个高频正弦波叠加模拟金属质感
+            [850, 1075].forEach(freq => {
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                // 模拟金属敲击后快速衰减以及余音
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            });
+        }
+
+        // 4. 抽签摇晃时的“沙沙”摩擦声（噪声生成器）
+        function playShakingSound() {
+            initAudio();
+            let bufferSize = audioCtx.sampleRate * 0.15; // 0.15秒宽度的噪声
+            let buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            let data = buffer.getChannelData(0);
+            
+            // 产生白噪声
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+
+            let noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+
+            // 用滤波器让声音显得沉闷，像竹签在中式签筒里摩擦
+            let filter = audioCtx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 1000;
+
+            let gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            noise.start();
+        }
+
+        // 5. 纸人发信息时的“咻”诡异灵异声音
+        function playGhostMessageSound() {
+            initAudio();
+            let osc = audioCtx.createOscillator();
+            let gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + 0.4); // 声音向下降落
+
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.4);
+        }
+
+
+        // ==================== 页面核心逻辑交互 ====================
+        const wishInput = document.getElementById('wishInput');
+        const wishSubmitBtn = document.getElementById('wishSubmitBtn');
+        const confirmModal = document.getElementById('confirmModal');
+        const dialogBox = document.getElementById('dialogBox');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const confirmBtn = document.getElementById('confirmBtn');
+        const coinLayer = document.getElementById('coinLayer');
+        const animCoin = document.getElementById('animCoin');
+
+        wishInput.addEventListener('input', () => {
+            if(wishInput.value.trim().length > 0){
+                wishSubmitBtn.classList.add('active-red');
+                wishSubmitBtn.innerText = "结煞许愿";
+            } else {
+                wishSubmitBtn.classList.remove('active-red');
+                wishSubmitBtn.innerText = "许愿";
+            }
+        });
+
+        // 按钮点击 -> 激活音频上下文并弹窗
+        wishSubmitBtn.addEventListener('click', () => {
+            if(wishInput.value.trim() === "") {
+                alert("无字之疏，神明不看。");
+                return;
+            }
+            playThudSound(); // 木鱼/低沉点击音
+            confirmModal.style.display = "flex";
+        });
+
+        // 取消按钮流 -> 警报刺耳声音 + 疯狂抖动
+        cancelBtn.addEventListener('click', () => {
+            playGlitchSound(); // 触发刺耳撕裂音
+            dialogBox.classList.add('crazy-shake');
+            if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 300]);
+            
+            const originTitle = dialogBox.querySelector('.dialog-title').innerText;
+            const originContent = dialogBox.querySelector('.dialog-content').innerHTML;
+            
+            dialogBox.querySelector('.dialog-title').innerText = "妄图退约？";
+            dialogBox.querySelector('.dialog-content').innerHTML = "<span style='color:#ff0000; font-weight:bold;'>开弓没有回头箭，名字已落，代价已定。不许取消！</span>";
+
+            setTimeout(() => {
+                dialogBox.classList.remove('crazy-shake');
+                dialogBox.querySelector('.dialog-title').innerText = originTitle;
+                dialogBox.querySelector('.dialog-content').innerHTML = originContent;
+            }, 1800);
+        });
+
+        // 确认按钮流 -> 铜钱坠落音
+        confirmBtn.addEventListener('click', () => {
+            confirmModal.style.display = "none";
+            coinLayer.style.display = "block";
+            animCoin.classList.add('coin-fall-anim');
+
+            // 延迟一点点播放铜钱掉进桶里的声音，契合动画
+            setTimeout(() => {
+                playCoinSound(); 
+            }, 400);
+
+            setTimeout(() => {
+                coinLayer.style.display = "none";
+                animCoin.classList.remove('coin-fall-anim');
+                
+                document.getElementById('screen1').classList.remove('active');
+                document.getElementById('screen3').classList.add('active');
+                document.getElementById('paperGhost').style.display = "block";
+            }, 1200);
+        });
+
+        // ==================== 求签与竹签摩擦音 ====================
+        let isShaking = false;
+        const fortuneResults = [
+            { title: "大凶", desc: "祸不单行，诸事莫动，厄运缠身。" },
+            { title: "凶", desc: "冷雨凄凄，寸步难行，忌夜间出行。" },
+            { title: "小吉", desc: "微芒现于幽暗，虽有波折，终可微成。" },
+            { title: "中吉", desc: "因果向顺，所求之事，半由心愿半由天。" },
+            { title: "大吉", desc: "红鸾异兆，心想事成……但需注意身后。" }
+        ];
+
+        function drawFortune() {
+            if(isShaking) return;
+            isShaking = true;
+            
+            const cup = document.getElementById('fortuneCup');
+            const card = document.getElementById('resultCard');
+            card.style.display = "none";
+            cup.classList.add('shake-cup-anim');
+
+            // 循环播放竹签摩擦的沙沙声以模拟摇晃
+            let shakeInterval = setInterval(playShakingSound, 140);
+
+            if (navigator.vibrate) navigator.vibrate([50, 50, 50, 50, 50]);
+
+            setTimeout(() => {
+                clearInterval(shakeInterval);
+                cup.classList.remove('shake-cup-anim');
+                isShaking = false;
+                
+                playThudSound(); // 落地定签音
+
+                const finalRes = fortuneResults[Math.floor(Math.random() * fortuneResults.length)];
+                document.getElementById('resultText').innerText = finalRes.title;
+                document.getElementById('resultDesc').innerText = finalRes.desc;
+                
+                if(finalRes.title.includes("凶")) {
+                    document.getElementById('resultText').style.color = "#ff0000";
+                } else {
+                    document.getElementById('resultText').style.color = "#fa8231";
+                }
+                card.style.display = "block";
+            }, 1000);
+        }
+
+        // ==================== 纸人客服与幽灵音 ====================
+        const ghostReplies = [
+            "你要实现的愿望，拿什么跟我们换呢？嘻嘻。",
+            "刚刚……是不是有什么东西从你手机屏幕里爬出去了？",
+            "大吉还是大凶？反正到最后都是一样的……",
+            "不要回头看，后面什么也没有哦。",
+            "呵呵，又一个把名字签在黄泉路上的糊涂鬼……"
+        ];
+
+        function toggleChat() {
+            playThudSound();
+            const chat = document.getElementById('chatWindow');
+            chat.style.display = (chat.style.display === 'flex') ? 'none' : 'flex';
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const body = document.getElementById('chatBody');
+            const val = input.value.trim();
+            if(!val) return;
+
+            const uMsg = document.createElement('div');
+            uMsg.className = "msg user";
+            uMsg.innerText = val;
+            body.appendChild(uMsg);
+            input.value = "";
+            body.scrollTop = body.scrollHeight;
+
+            // 纸人回复
+            setTimeout(() => {
+                playGhostMessageSound(); // 纸人传音的灵异音效
+                const bMsg = document.createElement('div');
+                bMsg.className = "msg bot";
+                bMsg.innerText = ghostReplies[Math.floor(Math.random() * ghostReplies.length)];
+                body.appendChild(bMsg);
+                body.scrollTop = body.scrollHeight;
+            }, 600);
+        }
+
+        document.getElementById('chatInput').addEventListener('keypress', (e) => {
+            if(e.key === 'Enter') sendChatMessage();
+        });
+    </script>
+</body>
+</html>
